@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Révisions"><meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#121417" media="(prefers-color-scheme: dark)">
+<title>Planning partiels janvier</title>
+<meta name="claude:search" content="Planning de révisions heure par heure pour des partiels de première année d'école d'ingénieurs, avec une checklist cochable par jour et par chapitre. On y voit la tâche du jour, le calendrier complet, le programme de chaque matière et le compte à rebours des examens. Ressemble à un agenda papier d'étudiant avec des onglets de couleur par matière.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calme, concret, un coach d'étude qui dit quoi faire aujourd'hui
+   IDEA: un agenda papier d'étudiant, onglets de couleur par matière
+   PICTURE: la carte « Aujourd'hui » avec la barre de progression vers les partiels
+   COLOUR and TYPE: papier blanc, encre bleu nuit, une couleur par matière ; Archivo + Source Sans 3
+   LAYOUT: une colonne pour iPhone, onglets collants en haut */
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f1,#121417);--card:light-dark(#fff,#1c1f24);--ink:light-dark(#14213d,#e9ecf2);--mute:light-dark(#5b6476,#9aa3b2);--line:light-dark(#e3e1da,#2c3038);--acc:light-dark(#14213d,#f2c14e);
+--alg:#2f5bd3;--fsn:#0f9d8a;--omp:#7a4fd0;--ele:#d99000;--arc:#d6455d;--mec:#4f8a2b;--cs:#b0417f;--rep:#8a8f99;--spo:#e4572e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+header{padding:22px 16px 6px;max-width:760px;margin:auto}
+h1{font-size:clamp(28px,7vw,40px);font-weight:800}
+.sub{color:var(--mute);margin:6px 0 0}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav div{display:flex;gap:4px;max-width:760px;margin:auto;padding:8px 12px;overflow-x:auto}
+nav a{flex:none;padding:10px 14px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;min-height:44px;display:flex;align-items:center}
+nav a.on{background:var(--ink);color:var(--bg)}
+main{max-width:760px;margin:auto;padding:12px 12px 60px}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.hero{border:0;background:var(--ink);color:var(--bg)}
+.hero .big{font:800 clamp(44px,13vw,72px)/1 Archivo,sans-serif}
+.hero .mute{opacity:.75}
+.bar{height:10px;border-radius:9px;background:light-dark(#ffffff33,#00000033);overflow:hidden;margin:12px 0 4px}
+.bar i{display:block;height:100%;background:var(--acc)}
+.hero .bar i{background:light-dark(#f2c14e,#14213d)}
+.day h3{font-size:19px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.day .tag{font:600 13px "Source Sans 3",sans-serif;color:var(--mute);white-space:nowrap}
+.day.today{outline:3px solid var(--acc)}
+.day.past{opacity:.8}
+.day.exam{background:light-dark(#fff4d6,#2b2513)}
+.it{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.it:first-of-type{border-top:0}
+.it input{appearance:none;flex:none;width:26px;height:26px;border:2px solid var(--mute);border-radius:8px;margin:1px 0 0;display:grid;place-content:center;cursor:pointer}
+.it input:checked{background:var(--c,var(--ink));border-color:var(--c,var(--ink))}
+.it input:checked::after{content:"";width:7px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.it input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.it.done .tx{text-decoration:line-through;color:var(--mute)}
+.pill{display:inline-block;font:700 12px Archivo,sans-serif;color:#fff;background:var(--c);border-radius:6px;padding:2px 7px;margin-right:6px;vertical-align:1px}
+.phase{font:700 14px Archivo,sans-serif;color:var(--mute);margin:26px 4px 0}
+.subj{border-left:6px solid var(--c)}
+.subj h2{font-size:22px}
+.subj .meta{color:var(--mute);font-size:15px;margin:4px 0 8px}
+.ch{margin-top:12px}
+.ch h3{font-size:16px;margin:10px 0 2px}
+.ch p{margin:2px 0 6px;color:var(--mute);font-size:15px}
+.mini{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin:8px 0}
+.mini i{display:block;height:100%;background:var(--c)}
+ul.ex{margin:6px 0 0;padding-left:20px}ul.ex li{margin:3px 0}
+.row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.row b{white-space:nowrap}
+.note{font-size:14px;color:var(--mute)}
+.it .tm,.pause .tm{flex:none;width:46px;font:700 15px Archivo,sans-serif;white-space:nowrap;line-height:1.15}
+.it .tm small{display:block;font:600 12px "Source Sans 3",sans-serif;color:var(--mute)}
+.it.now{background:light-dark(#fff6d8,#2b2513);margin:0 -16px;padding-inline:16px}
+.pause{display:flex;gap:10px;padding:6px 0;border-top:1px dashed var(--line);color:var(--mute);font-size:14px}
+.pause .tm{font-size:13px;color:var(--mute)}
+.crs{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.nowl{margin-top:10px;font:700 18px Archivo,sans-serif}
+@media (prefers-reduced-motion:no-preference){.bar i,.mini i{transition:width .4s}}
+</style>
+</head>
+<body>
+<header>
+<h1>Partiels de janvier</h1>
+<p class="sub">Du 17 décembre au 13 janvier. Dès le 21 décembre : travail jusqu'à 18h tous les jours, sport de 18h à 19h30 le lundi, le mardi et le jeudi.</p>
+</header>
+<nav><div id="tabs"><a href="#jour">Aujourd'hui</a><a href="#planning">Planning</a><a href="#matieres">Matières</a><a href="#examens">Examens</a></div></nav>
+<main>
+<section id="jour"></section>
+<section id="planning"></section>
+<section id="matieres"></section>
+<section id="examens"></section>
+<p class="note" id="save">Tes coches sont enregistrées sur ce téléphone.</p>
+</main>
+<script type="application/json" id="state">{"done":{}}</script>
+<script>
+{
+const SRC='<!DOCTYPE html>\n'+document.documentElement.outerHTML.replace(/^<html[^>]*>/,'<html lang="fr">');
+let ST={done:{}};try{ST=JSON.parse(document.getElementById('state').textContent)||ST}catch(e){}
+try{const l=JSON.parse(localStorage.getItem('rev-partiels')||'null');if(l&&l.done)ST.done=Object.assign({},l.done,ST.done)}catch(e){}
+
+const S={alg:'Algèbre',ele:'Électricité',cs:'C#',fsn:'Fonctions & suites',arc:'Architecture',omp:'Outils maths',mec:'Mécanique 1',rep:'Repos',spo:'Sport'};
+
+const EXAMS=[['2027-01-11','9h–10h30','alg'],['2027-01-11','11h–12h30','ele'],['2027-01-11','14h–15h30','cs'],['2027-01-12','9h–10h30','fsn'],['2027-01-12','11h–12h30','arc'],['2027-01-13','9h–10h30','omp'],['2027-01-13','11h–12h30','mec']];
+
+const pad=n=>String(n).padStart(2,'0');
+const dt=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const PH={'2026-12-17':'Avant Casablanca · jeudi 17 et vendredi 18, si tu peux','2026-12-21':'Phase 2 · Casablanca : chapitre par chapitre avec les TD · 7 h par jour, 4 h le dimanche','2027-01-04':'Phase 3 · Retour à Paris : révisions pendant les cours + examens blancs tirés des annales','2027-01-11':'Semaine des partiels'};
+
+// Journées types à partir du 21 décembre (heure locale)
+const WK=[['09:00','10:30'],['10:45','12:15'],['13:30','15:00'],['15:15','16:45'],['17:00','18:00']];
+const SA=[['10:00','11:30'],['11:45','13:15'],['14:00','15:30'],['15:40','17:00'],['17:10','18:00']];
+const SU=[['15:00','16:30'],['16:40','18:00']];
+
+const D=[
+['2026-12-17',[['alg','Ch.1 Logique : fiche (tables de vérité, De Morgan, quantificateurs, négations) + TD 1.1, 1.2, 1.4, 1.5–1.8'],['omp','O1 Trigo + complexes : formes algébrique, trigo, exponentielle, Moivre, Euler. Ex. 1–11'],['cs','C1 Rudiments (Cours 2) : types, variables, Console, Parse. Coder 3 petits programmes']],'si tu peux'],
+['2026-12-18',[['ele','E1 Ohm, mailles, nœuds, puissance. Pool partie 1, exos 1–8'],['mec','M1 Vecteurs : fiche (produits scalaire, vectoriel, mixte, moment). TD1 ex. 1–4'],['arc','A1 Numération : déc/bin/hexa, complément à 2. TD1&2 ex. 1–2']],'si tu peux'],
+['2026-12-21',[['alg','Ch.1 Raisonnements : direct, contraposée, absurde, contre-exemple, analyse-synthèse. TD 1.14–1.27 (les « à savoir faire » en priorité)'],['fsn','F1 Applications + arccos/arcsin/arctan, ch/sh. TD 1–2 (exos ⋆)'],['ele','E2 Associations de résistances, ponts diviseurs. TD1-2 + pool partie 2'],['cs','C2 Contrôle du flux (Cours 3) : if/else, switch, while, do-while, for. Coder 4 exos'],['alg','Révision active : questions de cours Colle 1 (logique, raisonnements)']]],
+['2026-12-22',[['mec','M1 Torseurs : invariants, axe central, glisseur, couple. TD1 ex. 5–7'],['omp','O1 Racines carrées et n-ièmes, équations dans C, linéarisation. Ex. 12–20'],['arc','A2 Logique combinatoire : algèbre de Boole, tables de vérité, Karnaugh (fiche). TD1&2 ex. 3–5'],['fsn','F2 Suites : généralités, monotonie, limites, opérations. TD 3'],['arc','Révision active : fiche Karnaugh + fiche variables booléennes']]],
+['2026-12-23',[['alg','Récurrence simple et forte, propriétés de N. TD 1.30–1.42'],['ele','E3 Superposition, Thévenin/Norton, Millman : cours + TD3-4'],['fsn','F2 Suites récurrentes u(n+1)=f(u(n)), arithmético-géométriques. TD 4'],['cs','C3 Sous-programmes (Cours 4) : méthodes, paramètres, retour. Refaire factorielle / Cnk'],['omp','Révision active : formulaire trigo et complexes (Euler, Moivre, linéarisation)']]],
+['2026-12-24',[['mec','M2 Sthénique : actions mécaniques, centre de masse, liaisons. Cours + TD2 ex. 1–4'],['alg','Ch.2 Ensembles : fiche (∪, ∩, \\, complémentaire, P(E), produit cartésien). TD 2.1–2.8'],['arc','A3 Logique séquentielle : bascules RS, D, JK (ta table JK), chronogrammes, registres, compteurs. TD3'],['ele','E3 Pool parties 3–5 (superposition, Thévenin/Norton, Millman)'],['cs','Révision active : lire le Cours 7 (valeur / ref / out, pile et tas)']]],
+['2026-12-25',[['omp','O2 Polynômes : division euclidienne, racines, factorisation dans R[X] et C[X]. Ex. 21–28'],['fsn','F2 Équivalents, suites de référence, suites adjacentes. TD 5–6'],['mec','M2 Sthénique : TD2 ex. 5–7'],['alg','Ch.2 Différence symétrique, familles, partitions. TD 2.9–2.14'],['alg','Révision active : Colle 2, partie Ensembles']]],
+['2026-12-26',[['ele','E4 Régime transitoire RC/RL : fiche « Équa diff en 4 étapes », τ, valeurs initiale et finale. TD5-6'],['arc','A4 UAL : additionneur, soustracteur, UAL. TD4&5'],['omp','O3 Fractions rationnelles : éléments simples sur R et C. Ex. 29–31'],['cs','Cours 7 exos 1–2 + C4 Chaînes de caractères (Cours 5)'],['fsn','Révision active : TD 7 (révisions suites)']]],
+['2026-12-27',[['mec','M3 PFS : cours (isolement, méthode) + TD3 ex. 1–3'],['alg','Ch.3 Applications : cours (image directe, image réciproque, composition) + TD 3.1–3.4']]],
+['2026-12-28',[['fsn','F3 Limites : gauche/droite, formes indéterminées, o et ~. TD 8–9'],['omp','O4 Dérivées, primitives usuelles, IPP. Ex. 32–36'],['alg','Ch.3 Injective, surjective, bijective, réciproque. TD 3.5–3.11'],['arc','A5 Mémoire, registres, assembleur, AVR (CM5-6) + TD6&7'],['mec','Révision active : formulaire M1–M3 (torseurs, Varignon, PFS)']]],
+['2026-12-29',[['ele','E5 Régime sinusoïdal : notation complexe, impédances R, L, C. TD7'],['mec','M3 PFS : TD3 ex. 4–6'],['fsn','F3 Continuité : prolongement, TVI, bijection continue. TD 10–11'],['cs','C5 Structures et enum (Cours 6) + 2 exos sur les chaînes'],['arc','Révision active : refaire TD3 + table JK sans regarder']]],
+['2026-12-30',[['omp','O4 Changements de variable, intégrales de fractions rationnelles. Ex. 37–43'],['mec','M4 Cinématique : fiche « Essentiel ch.4 » + TD4 ex. 1–3'],['alg','Ch.3 TD 3.13–3.21 (problèmes plus longs)'],['ele','E5 Diviseurs en complexe, transmittance, filtres. TD8'],['fsn','Révision active : fiche fonctions usuelles et réciproques']]],
+['2026-12-31',[['omp','O5 Équations différentielles d\'ordre 1 (variation de la constante). Ex. 44–46'],['fsn','F3 TD 12–13 (révisions limites et continuité)'],['mec','M4 TD4 ex. 4–7 (composition des mouvements, torseur cinématique)'],['cs','TP C# : refaire 2 TP de mémoire (boucles + méthodes)'],['ele','Révision active : formulaire E1–E5']]],
+['2027-01-01',[['omp','O5 Ordre 2 à coefficients constants, conditions initiales. Ex. 47–50'],['fsn','F4 Dérivabilité, étude de fonctions, asymptotes. TD 14–15'],['mec','M5 Cinétique : opérateur d\'inertie, torseurs cinétique et dynamique, énergie cinétique. Cours + TD5'],['alg','Annales CC1 2026-27 et CC1 2025-26 (45 min chacune) + correction'],['arc','Révision active : 10 conversions + 3 Karnaugh chronométrés']]],
+['2027-01-02',[['fsn','F5 Bornes sup et inf. TD 16–17'],['omp','Annale chrono : examen 2017 (ex. 51–54, 1h15) + correction'],['alg','Annale CC2 2025-26 + correction'],['ele','Pool : 2 exos par partie sans les réponses'],['cs','Révision active : TP C#, 3 exos chaînes + 1 struct']]],
+['2027-01-03',[['mec','M5 Finir le TD5 + refaire 1 exo de chaque TD'],['cs','Exo type examen : programme complet avec menu (switch), boucles, méthodes, string']]],
+['2027-01-04',[['alg','Questions de cours Colles 1 et 2 (flashcards)','08:15','09:45','Projet'],['omp','Annales ex. 55–58, demande de l\'aide au prof si tu bloques','10:00','11:30','TD Outils maths'],['omp','Annales ex. 59–61','11:45','13:15','TD Outils maths'],['ele','Formulaire E1–E5 (diviseurs, Thévenin, Millman, τ, impédances)','14:00','15:00'],['alg','Suivre le CM (questions-réponses) + relire la fiche ch.3','15:15','16:45','CM Algèbre'],['alg','Annale CC 2024-25 (corrigé fourni)','17:00','18:30','TD Algèbre'],['fsn','TD 18 Révisions','18:45','20:15','TD FSN']]],
+['2027-01-05',[['arc','Examen blanc Archi, partie 1 : conversions + Karnaugh','08:15','09:45','TP Archi'],['arc','Examen blanc Archi, partie 2 : bascule JK + UAL, puis correction','10:00','11:30','TP Archi'],['mec','Refaire 2 exos ratés (cinématique, cinétique)','11:45','13:15'],['cs','Relire Cours 2 à 7 (syntaxe)','13:30','15:00','English'],['cs','TP C# : exo type examen (menu switch + boucles + méthodes)','15:15','16:45','TP C#'],['cs','TP C# : struct + enum + string','17:00','18:30','TP C#'],['spo','Sport (après le TP)','18:45','20:00']]],
+['2027-01-06',[['omp','Annales ex. 62–64','08:15','09:45','TD (Outils maths ?)'],['omp','Annales ex. 72–76 en chrono','10:00','11:30','TD Outils maths'],['arc','Refaire TD6-7 + revoir les erreurs de l\'examen blanc','11:45','13:15','TD Archi'],['ele','Examen blanc Élec en 1h30 : 1 exo par chapitre E1–E5','13:40','15:10'],['fsn','Refaire les exos ratés de TD 18 + fiche synthèse','15:15','16:45','TD FSN'],['alg','Annale CC1 2023-24','17:00','18:00']]],
+['2027-01-07',[['ele','Correction de l\'examen blanc + refaire 2 exos ratés','08:15','09:45','TD Élec'],['alg','Examen blanc Algèbre : examen 2025-26 en conditions réelles','10:00','11:30'],['alg','Correction avec le corrigé, noter les erreurs','11:45','12:45'],['mec','Examen blanc Méca : 1 torseur + 1 PFS + 1 cinématique','14:00','15:30'],['mec','Correction de l\'examen blanc','15:45','16:45'],['fsn','Fiche synthèse : fonctions réciproques, suites de référence, TVI','17:00','18:00'],['spo','Sport','18:00','19:30']]],
+['2027-01-08',[['ele','Formulaire + 2 exos (transitoire et complexe)','08:15','09:45','TD Élec'],['cs','TP C# : refaire un TP de mémoire, sur papier','10:00','11:30'],['omp','Formulaire : Euler, Moivre, linéarisation, primitives, EDO','11:45','13:15','TD Outils maths'],['arc','Table JK, Karnaugh, complément à 2','14:00','15:00'],['mec','Formulaire : torseurs, PFS, cinématique','15:15','16:45','TD Méca'],['mec','Cinétique : refaire les exos clés du TD5','17:00','18:30','TD Méca'],['fsn','Exos de limites et de suites récurrentes','18:45','20:15','TD FSN']]],
+['2027-01-09',[['ele','Relire les fiches E4–E5','09:00','10:30','TP Élec'],['ele','Pool : exos mixtes sans les réponses','10:45','12:15','TP Élec'],['alg','Questions de cours Colles 1 et 2','13:30','15:00'],['cs','Révision complète C1–C5 + 1 exo','15:15','16:45'],['alg','Annale CC2 2023-24','17:00','18:00']]],
+['2027-01-10',[['alg','Veille J1 : définitions exactes (De Morgan, contraposée, image réciproque, bijection) + fiches'],['ele','Formulaire élec + 1 exo transitoire, puis syntaxe C# (for/while/switch, ref/out, string, struct/enum). Dormir tôt']],'veille J1'],
+['2027-01-11',[['alg','Examen d\'algèbre','09:00','10:30'],['ele','Examen d\'électricité','11:00','12:30'],['cs','Relire la syntaxe C# (après le déjeuner)','13:00','13:45'],['cs','Examen de C#','14:00','15:30'],['fsn','Fiche FSN + 1 suite récurrente + 1 limite','16:00','17:15'],['arc','Table JK, Karnaugh, complément à 2','17:15','18:00']],'examens'],
+['2027-01-12',[['fsn','Examen de fonctions et suites','09:00','10:30'],['arc','Examen d\'architecture','11:00','12:30'],['omp','Euler, Moivre, linéarisation, primitives usuelles, EDO','14:00','15:30'],['mec','Torseurs, Varignon, PFS, composition des vitesses','15:45','17:15']],'examens'],
+['2027-01-13',[['omp','Examen d\'outils maths','09:00','10:30'],['mec','Examen de mécanique','11:00','12:30']],'examens']
+];
+// Ajoute les horaires des journées types
+D.forEach(([d,its])=>{if(d<'2026-12-21'||d>'2027-01-10')return;const wd=dt(d).getDay(),tpl=wd===0?SU:wd===6?SA:WK;its.forEach((x,i)=>{if(!x[2]&&tpl[i]){x[2]=tpl[i][0];x[3]=tpl[i][1]}});
+ if(d<'2027-01-04'&&[1,2,4].includes(wd))its.push(['spo','Sport','18:00','19:30'])});
+
+const M=[
+['alg','Lun 11 · 9h · 1h30 · sans documents ni calculatrice','Format des annales : une question de cours (3–4 pts) puis 3–4 exercices. Rédaction très notée : toute affirmation justifiée.',
+ [['Ch.1 Logique','Tables de vérité, De Morgan, quantificateurs, négations, traductions en symboles.',['Fiche de cours','TD 1.1 → 1.13','Questions de cours Colle 1']],
+  ['Ch.1 Raisonnements','Direct, contraposée, absurde, contre-exemple, disjonction de cas, analyse-synthèse.',['Fiche des méthodes','TD 1.14 → 1.27']],
+  ['Ch.1 Récurrence et N','Récurrence simple et forte, N bien ordonné, suites définies par récurrence.',['TD 1.30 → 1.42']],
+  ['Ch.2 Ensembles','Opérations, complémentaire, différence symétrique, P(E), produit cartésien, familles, partitions.',['Fiche de cours','TD 2.1 → 2.14','Colle 2 partie Ensembles']],
+  ['Ch.3 Applications','Image directe et réciproque, composition, injective / surjective / bijective, réciproque, graphe, restriction.',['Fiche de cours (Beamer ch.3)','TD 3.1 → 3.21','Colle 2 partie Applications']],
+  ['Annales','',['CC1 2026-27','CC1 2025-26','CC2 2025-26','Examen 2025-26 (corrigé)','CC 2024-25 (corrigé)','CC1 et CC2 2023-24']]],
+ ['Négations et traductions avec quantificateurs (dans tous les CC1)','Contraposée ou absurde sur la parité / divisibilité (n² + 1, a² + b², nombres premiers)','Suite récurrente : minorée, monotone, convergente, avec récurrence','Égalités ensemblistes, différence symétrique, complémentaires','Étude complète de f : image, préimage, injectivité, intervalles de bijection, réciproque explicite']],
+['ele','Lun 11 · 11h · 1h30','Pas d\'annale fournie : le pool d\'exercices avec résultats sert d\'entraînement. Calculatrice collège en TD (à vérifier pour l\'examen).',
+ [['E1 Lois de base','Dipôles, conventions, loi d\'Ohm, mailles, nœuds, puissance.',['Cours CA','Pool partie 1 (exos 1–12)']],
+  ['E2 Associations et diviseurs','Résistances série/parallèle, générateurs, ponts diviseurs de tension et de courant.',['TD1-2','Pool partie 2']],
+  ['E3 Théorèmes','Superposition, Thévenin, Norton, Millman.',['TD3-4','Pool parties 3–5']],
+  ['E4 Régime transitoire','Circuits RC et RL, équation différentielle en 4 étapes, τ, comportement de C et L.',['Fiche « Équa diff en 4 étapes »','TD5-6']],
+  ['E5 Régime sinusoïdal','Notation complexe, impédances, diviseurs en complexe, transmittance, filtres.',['TD7-8','Exos du cours CA']]],[]],
+['cs','Lun 11 · 14h · 1h30','Cours 2 à 7 de M. Rebai. Entraîne-toi à écrire du code sur papier, sans IDE.',
+ [['C1 Rudiments (Cours 2)','Types, variables, opérateurs, Console.ReadLine / WriteLine, conversions et Parse.',['Relire le cours','3 programmes simples']],
+  ['C2 Contrôle du flux (Cours 3)','if / else, switch, while, do-while, for.',['Relire le cours','Exos du cours']],
+  ['C3 Sous-programmes (Cours 4 et 7)','Méthodes, procédures (void) et fonctions, paramètres, passage par valeur / ref / out, pile et tas.',['Relire Cours 4 et 7','Exos 1–2 du Cours 7 (calculs, permutation)']],
+  ['C4 Chaînes (Cours 5)','string vs char, concaténation, méthodes de String, indices.',['Relire le cours','Exos du cours']],
+  ['C5 Structures et enum (Cours 6)','struct, champs, enum, exemples voiture / moyenne.',['Relire le cours','Exos du cours']]],[]],
+['fsn','Mar 12 · 9h · 1h30','Poly de cours + 18 feuilles de TD (les ⋆ sont prioritaires). TD 7, 13 et 18 sont des révisions.',
+ [['F1 Applications et fonctions usuelles','Composition, bijections, arccos / arcsin / arctan, fonctions hyperboliques.',['TD 1','TD 2']],
+  ['F2 Suites','Monotonie, limites, suites récurrentes, équivalents, suites de référence, adjacentes.',['TD 3','TD 4','TD 5','TD 6','TD 7 (révisions)']],
+  ['F3 Limites et continuité','Limites, formes indéterminées, o et ~, limites usuelles, prolongement, TVI.',['TD 8–10','TD 11–12','TD 13 (révisions)']],
+  ['F4 Dérivabilité','Dérivée, dérivée de la réciproque, tangente, asymptotes, extrema, étude de fonctions.',['TD 14','TD 15']],
+  ['F5 Bornes sup et inf','Sur des ensembles réels et pour des fonctions.',['TD 16','TD 17','TD 18 (révisions)']]],[]],
+['arc','Mar 12 · 11h · 1h30','Pas d\'annale fournie. CM1 à CM6 et TD1 à TD7.',
+ [['A1 Numération','Binaire, octal, hexa, conversions, complément à 2, BCD, Gray.',['CM1-2','TD1&2 ex. 1–2']],
+  ['A2 Logique combinatoire','Algèbre de Boole, portes, tables de vérité, Karnaugh, NAND/NOR.',['CM3','Fiche Karnaugh + variables booléennes','TD1&2 ex. 3–5']],
+  ['A3 Logique séquentielle','Bascules RS, D, JK, chronogrammes, registres, compteurs.',['CM4','Table JK par cœur','TD3']],
+  ['A4 UAL','Additionneur, soustracteur, unité arithmétique et logique.',['TD4&5']],
+  ['A5 Mémoire et microcontrôleur','RAM/ROM, registres, bus, assembleur, AVR ATmega328.',['CM5-6','TD6&7']]],[]],
+['omp','Mer 13 · 9h · 1h30','Le recueil contient des examens d\'années passées (ex. 51 à 76).',
+ [['O1 Trigo et complexes','Équations trigo, formes, Moivre, Euler, linéarisation, racines n-ièmes, équations dans C.',['Ex. 1–11','Ex. 12–20']],
+  ['O2 Polynômes','Division euclidienne, racines et multiplicité, factorisation dans R[X] et C[X].',['Ex. 21–28']],
+  ['O3 Fractions rationnelles','Décomposition en éléments simples.',['Ex. 29–31']],
+  ['O4 Dérivées, primitives, intégrales','IPP, changement de variable, intégrales de fractions rationnelles.',['Ex. 32–38','Ex. 39–43']],
+  ['O5 Équations différentielles','Ordre 1 (variation de la constante), ordre 2 à coefficients constants, conditions initiales.',['Ex. 44–50']],
+  ['Annales','',['Examen 2017 (ex. 51–54)','Rattrapage 2017 (ex. 55–58)','2018 (ex. 59–64)','Ex. 65–71','Ex. 72–76']]],
+ ['Linéariser cos⁴ ou sin⁴','Résoudre dans C (degré 2, z⁴ = …, changement d\'inconnue)','Intégrales par IPP et changement de variable','Équations différentielles d\'ordre 1 et 2 avec condition initiale']],
+['mec','Mer 13 · 11h · 1h30','Cours de M. Guerich, chapitres 1 à 5 + énoncés de TD 1 à 5.',
+ [['M1 Vecteurs et torseurs','Produits scalaire, vectoriel, mixte, moment, torseurs, invariants, axe central.',['Chapitre 1','TD1']],
+  ['M2 Sthénique','Actions mécaniques, torseurs d\'efforts, centre de masse, liaisons.',['Chapitre 2','TD2']],
+  ['M3 PFS','Principe fondamental de la statique, isolement, méthode de résolution.',['Chapitre 3','TD3']],
+  ['M4 Cinématique','Vitesse, accélération, coordonnées polaires, champ des vitesses, composition des mouvements.',['Essentiel ch.4','TD4']],
+  ['M5 Cinétique','Opérateur d\'inertie, torseurs cinétique et dynamique, énergie cinétique.',['Chapitre 5','TD5']]],[]]
+];
+
+const $=s=>document.querySelector(s);
+const t0=new Date();const TODAY=t0.getFullYear()+'-'+pad(t0.getMonth()+1)+'-'+pad(t0.getDate());
+const NOW=pad(t0.getHours())+':'+pad(t0.getMinutes());
+const fmt=s=>dt(s).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mins=h=>{const[a,b]=h.split(':').map(Number);return a*60+b};
+const hh=m=>{const h=Math.floor(m/60),r=m%60;return h+' h'+(r?' '+pad(r):'')};
+const item=(id,k,txt,a,b,now,crs)=>`<label class="it${ST.done[id]?' done':''}${now?' now':''}" style="--c:var(--${k})">${a?`<span class="tm">${a}<small>${b}</small></span>`:''}<input type="checkbox" data-id="${id}"${ST.done[id]?' checked':''}><span class="tx"><span class="pill">${S[k]}</span>${esc(txt)}${crs?`<small class="crs">Pendant le cours : ${esc(crs)}</small>`:''}</span></label>`;
+const gapLabel=(a,b)=>{const g=mins(b)-mins(a);return g>=45&&mins(a)>=12*60&&mins(a)<14*60?'Déjeuner':g>=30?'Grande pause':'Pause'};
+const effective=its=>its.filter(x=>x[2]&&x[0]!=='spo'&&!/^Examen/.test(x[1])).reduce((s,x)=>s+mins(x[3])-mins(x[2]),0);
+const dayCard=([d,its,tag])=>{const cls=d===TODAY?' today':d<TODAY?' past':'';const ex=tag==='examens'?' exam':'';
+ const eff=effective(its);const sp=its.filter(x=>x[0]==='spo').reduce((s,x)=>s+mins(x[3])-mins(x[2]),0);const info=[tag,eff?hh(eff)+' de travail':'',sp?hh(sp)+' de sport':'',its[0]&&its[0][2]?'début '+its[0][2]:''].filter(Boolean).join(' · ');
+ let out='';its.forEach((x,i)=>{if(i&&x[2]&&its[i-1][3]&&mins(x[2])>mins(its[i-1][3]))out+=`<div class="pause"><span class="tm">${its[i-1][3]}</span><span>${gapLabel(its[i-1][3],x[2])} · ${mins(x[2])-mins(its[i-1][3])} min</span></div>`;
+  const now=d===TODAY&&x[2]&&NOW>=x[2]&&NOW<x[3];out+=item('d'+d+'-'+i,x[0],x[1],x[2],x[3],now,x[4])});
+ return `<div class="card day${cls}${ex}" id="d${d}"><h3><span>${fmt(d)}</span><span class="tag">${info}</span></h3>${out}</div>`};
+const allIds=()=>{const a=[];D.forEach(([d,its])=>its.forEach((x,i)=>{if(x[0]!=='rep'&&x[0]!=='spo'&&!/^Examen/.test(x[1]))a.push('d'+d+'-'+i)}));return a};
+
+function nowLine(cur){if(cur[0]!==TODAY)return '';const its=cur[1];
+ const on=its.find(x=>x[2]&&NOW>=x[2]&&NOW<x[3]);if(on)return `En ce moment : ${S[on[0]]} jusqu'à ${on[3]}`;
+ const nx=its.find(x=>x[2]&&NOW<x[2]);if(nx)return NOW<its[0][2]?`Début de la journée à ${nx[2]} : ${S[nx[0]]}`:`Pause. Reprise à ${nx[2]} : ${S[nx[0]]}`;
+ return its[0]&&its[0][2]?'Journée terminée. Repose-toi.':''}
+
+function render(){
+ const ids=allIds(),dn=ids.filter(i=>ST.done[i]).length,pc=Math.round(100*dn/ids.length);
+ const left=Math.max(0,Math.round((dt('2027-01-11')-dt(TODAY))/864e5));
+ let cur=D.find(x=>x[0]>=TODAY)||D[D.length-1];
+ const late=D.filter(x=>x[0]<TODAY).flatMap(([d,its])=>its.map((x,i)=>[d,i,x]).filter(([d,i,x])=>x[0]!=='rep'&&x[0]!=='spo'&&!/^Examen/.test(x[1])&&!ST.done['d'+d+'-'+i]));
+ const nl=nowLine(cur);
+ $('#jour').innerHTML=`<div class="card hero"><div class="big">J-${left}</div><div class="mute">avant le premier examen (lundi 11 janvier, Algèbre 9h)</div>${nl?`<div class="nowl">${esc(nl)}</div>`:''}<div class="bar"><i style="width:${pc}%"></i></div><div class="mute">${dn} séances sur ${ids.length} faites · ${pc} %</div></div>`+
+  (cur[0]===TODAY?'':`<p class="phase">Prochaine journée</p>`)+dayCard(cur)+
+  (late.length?`<p class="phase">En retard (${late.length})</p><div class="card">${late.slice(0,8).map(([d,i,x])=>item('d'+d+'-'+i,x[0],x[1])).join('')}</div>`:'');
+ $('#planning').innerHTML=D.map(x=>(PH[x[0]]?`<p class="phase">${PH[x[0]]}</p>`:'')+dayCard(x)).join('');
+ $('#matieres').innerHTML=M.map(([k,when,info,chs,ex])=>{const its=chs.flatMap((c,ci)=>c[2].map((_,j)=>'c'+k+ci+'-'+j));const p=Math.round(100*its.filter(i=>ST.done[i]).length/its.length);
+  return `<div class="card subj" style="--c:var(--${k})" id="m-${k}"><h2>${S[k]}</h2><div class="meta">${when}</div><div class="mini"><i style="width:${p}%"></i></div><p class="note">${info}</p>`+
+  (ex.length?`<h3 style="font-size:16px;margin-top:10px">Ce qui revient dans les annales</h3><ul class="ex">${ex.map(e=>`<li>${e}</li>`).join('')}</ul>`:'')+
+  chs.map((c,ci)=>`<div class="ch"><h3>${c[0]}</h3>${c[1]?`<p>${c[1]}</p>`:''}${c[2].map((t,j)=>item('c'+k+ci+'-'+j,k,t)).join('')}</div>`).join('')+'</div>'}).join('');
+ let lastD='';$('#examens').innerHTML='<div class="card">'+EXAMS.map(([d,h,k])=>{const head=d!==lastD?`<h3 style="margin-top:${lastD?16:0}px">${fmt(d)}</h3>`:'';lastD=d;return head+`<div class="row"><span><span class="pill" style="--c:var(--${k})">${S[k]}</span></span><b>${h}</b></div>`}).join('')+'</div><p class="note">À partir du lundi 21 décembre (Casablanca) : du lundi au vendredi de 9h à 18h (7 h effectives, déjeuner 12h15–13h30), le samedi de 10h à 18h (6 h 40), le dimanche de 15h à 18h (2 h 50). Sport de 18h à 19h30 le lundi, le mardi et le jeudi. Du 4 au 9 janvier, tu es en cours à Paris : chaque cours a sa tâche de révision et le sport se cale après les cours. Les horaires suivent l\'heure de ton téléphone. Demande à Claude d\'ajuster si ton emploi du temps est différent.</p>';
+}
+
+let pub=null,timer=null;
+function save(){
+ try{localStorage.setItem('rev-partiels',JSON.stringify(ST))}catch(e){}
+ if(!pub)return;clearTimeout(timer);$('#save').textContent='Enregistrement…';
+ timer=setTimeout(async()=>{try{sessionStorage.setItem('rev-scroll',String(scrollY))}catch(e){}
+  const html=SRC.replace(/(<script type="application\/json" id="state">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+JSON.stringify(ST).replace(/</g,'\\u003c')+b);
+  try{await pub.publish(html);$('#save').textContent='Enregistré.'}catch(e){$('#save').textContent='Coches gardées sur cet appareil seulement.'}},2500);
+}
+document.addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.id;if(!id)return;if(e.target.checked)ST.done[id]=true;else delete ST.done[id];render();save()});
+
+function route(){const h=(location.hash||'#jour').slice(1);const v=['jour','planning','matieres','examens'].includes(h)?h:'jour';
+ document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id===v));
+ document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
+ if(v==='planning'){const el=document.getElementById('d'+TODAY);if(el)setTimeout(()=>el.scrollIntoView({block:'center'}),50)}}
+addEventListener('hashchange',route);
+render();route();
+try{const y=sessionStorage.getItem('rev-scroll');if(y){sessionStorage.removeItem('rev-scroll');setTimeout(()=>scrollTo(0,+y),60)}}catch(e){}
+if(window.claude&&claude.use)claude.use('artifact').then(a=>{pub=a}).catch(()=>{});
+}
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>
